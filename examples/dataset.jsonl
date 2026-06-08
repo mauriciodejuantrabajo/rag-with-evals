@@ -1,0 +1,8 @@
+{"question": "¿A qué temperatura hierve el agua a nivel del mar?", "ground_truth": "El agua hierve a 100 grados Celsius a nivel del mar."}
+{"question": "¿Dónde ocurre la fotosíntesis en las plantas?", "ground_truth": "La fotosíntesis ocurre principalmente en los cloroplastos de las hojas."}
+{"question": "¿En qué año comenzó la Revolución Francesa?", "ground_truth": "La Revolución Francesa comenzó en 1789 con la toma de la Bastilla."}
+{"question": "¿Cuántas cavidades tiene el corazón humano?", "ground_truth": "El corazón humano tiene cuatro cavidades: dos aurículas y dos ventrículos."}
+{"question": "¿Quién creó el lenguaje Python y en qué año se lanzó?", "ground_truth": "Python fue creado por Guido van Rossum y se lanzó en 1991."}
+{"question": "¿Cuál es la velocidad de la luz en el vacío?", "ground_truth": "La luz viaja a aproximadamente 300.000 kilómetros por segundo en el vacío."}
+{"question": "¿Cuál es el idioma con más hablantes nativos del mundo?", "ground_truth": "El chino mandarín es el idioma con más hablantes nativos del mundo."}
+{"question": "¿Quién pintó la Mona Lisa?", "ground_truth": "La Mona Lisa fue pintada por Leonardo da Vinci."}

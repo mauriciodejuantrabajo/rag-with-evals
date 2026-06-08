@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<title>RAG Evaluation Report</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#0d1117; color:#e6e8ef;
+          margin:0; padding:32px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  .overall { color:#9aa3d4; margin-bottom:20px; }
+  .overall b { color:#c7d2fe; font-size:1.2rem; }
+  table { border-collapse:collapse; width:100%; font-size:.92rem; }
+  th, td { border:1px solid #2a2f45; padding:8px 12px; text-align:center; }
+  th { background:#161a2e; color:#c7d2fe; }
+  td.q { text-align:left; max-width:480px; }
+  td.q .ans { color:#8b93b8; font-size:.82rem; margin-top:4px; }
+  tr:first-child td { background:#1a1f36 !important; }
+</style></head>
+<body>
+  <h1>🔬 RAG Evaluation Report</h1>
+  <div class="overall">Score global: <b>0.76</b> · métricas RAGAS-style con LLM-judge</div>
+  <table>
+    <tr><th>Pregunta / respuesta del RAG</th><th>faithfulness</th><th>answer_relevancy</th><th>context_precision</th><th>context_recall</th></tr>
+    <tr><td><b>PROMEDIO (8 preguntas)</b></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(85,200,90);color:#10210f;font-weight:600;">0.88</td><td style="background:rgb(220,236,90);color:#10210f;font-weight:600;">0.29</td><td style="background:rgb(85,200,90);color:#10210f;font-weight:600;">0.88</td></tr>
+    <tr><td class='q'>¿A qué temperatura hierve el agua a nivel del mar?<div class='ans'>El agua hierve a **100 grados Celsius** a nivel del mar.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿Dónde ocurre la fotosíntesis en las plantas?<div class='ans'>La fotosíntesis ocurre principalmente en los **cloroplastos de las hojas**.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿En qué año comenzó la Revolución Francesa?<div class='ans'>La Revolución Francesa comenzó en **1789**, con la toma de la Bastilla.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿Cuántas cavidades tiene el corazón humano?<div class='ans'>El corazón humano tiene cuatro cavidades: dos aurículas y dos ventrículos.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿Quién creó el lenguaje Python y en qué año se lanzó?<div class='ans'>Python fue creado por **Guido van Rossum** y se lanzó en **1991**.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿Cuál es la velocidad de la luz en el vacío?<div class='ans'>Según el contexto proporcionado, la luz viaja a aproximadamente **300.000 kilómetros por segundo** en el vacío, siendo además la velocidad máxima del universo según la relatividad de Einstein.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿Cuál es el idioma con más hablantes nativos del mundo?<div class='ans'>El chino mandarín es el idioma con más hablantes nativos del mundo, seguido por el español.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,253,90);color:#10210f;font-weight:600;">0.33</td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td></tr>
+<tr><td class='q'>¿Quién pintó la Mona Lisa?<div class='ans'>No hay información suficiente en el contexto dado para responder esa pregunta. El contexto proporcionado trata sobre mamíferos, idiomas y la velocidad de la luz, pero no menciona nada sobre la Mona Lisa ni su autor.</div></td><td style="background:rgb(40,200,90);color:#10210f;font-weight:600;">1.00</td><td style="background:rgb(220,120,90);color:#10210f;font-weight:600;">0.00</td><td style="background:rgb(220,120,90);color:#10210f;font-weight:600;">0.00</td><td style="background:rgb(220,120,90);color:#10210f;font-weight:600;">0.00</td></tr>
+  </table>
+</body></html>
