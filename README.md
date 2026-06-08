@@ -1,64 +1,66 @@
+> **Idioma / Language:** **English** · [Español](README.es.md)
+
 # 🔬 rag-with-evals
 
-**Un RAG que se mide a sí mismo: métricas RAGAS-style (faithfulness, answer relevancy, context precision/recall) con LLM-as-judge.** Implementadas desde cero para entender *qué* mide cada una y *dónde* falla el RAG — no solo para importar una librería.
+**A RAG that measures itself: RAGAS-style metrics (faithfulness, answer relevancy, context precision/recall) with LLM-as-judge.** Implemented from scratch to understand *what* each one measures and *where* the RAG fails — not just to import a library.
 
 ---
 
-## El problema
+## The problem
 
-Casi todos saben armar un RAG. **Muy pocos saben decir si funciona.** "Lo probé y parece andar bien" no es una respuesta cuando el sistema va a producción: ¿alucina?, ¿recupera basura?, ¿contesta lo que se pregunta? Sin **números** no podés comparar dos versiones del RAG ni detectar una regresión.
+Almost everyone can build a RAG. **Very few can tell whether it works.** "I tried it and it seems fine" isn't an answer when the system goes to production: does it hallucinate? does it retrieve garbage? does it answer what was asked? Without **numbers** you can't compare two versions of the RAG or catch a regression.
 
-El obstáculo es que la calidad de un RAG es difusa. La solución de RAGAS —y de este proyecto— es **descomponerla en cuatro métricas medibles**, cada una apuntando a una parte distinta del pipeline:
+The obstacle is that RAG quality is fuzzy. The RAGAS approach —and this project's— is to **break it into four measurable metrics**, each pointing at a different part of the pipeline:
 
-| Métrica | Pregunta que responde | Qué evalúa |
+| Metric | Question it answers | What it evaluates |
 |---|---|---|
-| **faithfulness** | ¿la respuesta se deduce del contexto? | generación (anti-alucinación) |
-| **answer_relevancy** | ¿la respuesta contesta la pregunta? | generación |
-| **context_precision** | ¿el contexto recuperado es relevante? | retrieval (ruido) |
-| **context_recall** | ¿el contexto cubre el ground truth? | retrieval (cobertura) |
+| **faithfulness** | does the answer follow from the context? | generation (anti-hallucination) |
+| **answer_relevancy** | does the answer address the question? | generation |
+| **context_precision** | is the retrieved context relevant? | retrieval (noise) |
+| **context_recall** | does the context cover the ground truth? | retrieval (coverage) |
 
-Si una respuesta es mala, **mirar cuál métrica cayó te dice dónde está el problema**: faithfulness baja → el modelo inventa; context_recall baja → el retriever no trajo lo necesario. Eso es evaluar, no impresionar.
+If an answer is bad, **looking at which metric dropped tells you where the problem is**: faithfulness low → the model is making things up; context_recall low → the retriever didn't bring what was needed. That's evaluating, not impressing.
 
-## La solución
+## The solution
 
-Las cuatro métricas usan el **LLM como juez**, pero no le preguntan algo vago como "¿esto está bien?". Descomponen el juicio en **preguntas binarias concretas** que un modelo responde de forma confiable y luego promedian:
+The four metrics use the **LLM as a judge**, but they don't ask it something vague like "is this good?". They break the judgment into **concrete binary questions** that a model answers reliably, then average:
 
-> faithfulness = (afirmaciones de la respuesta que el contexto sustenta) / (total de afirmaciones)
+> faithfulness = (answer claims the context supports) / (total claims)
 
-Cada métrica devuelve un score continuo en `[0, 1]`. El runner las corre sobre un **dataset de preguntas con ground truth**, agrega los promedios y produce un **reporte** (terminal + HTML).
+Each metric returns a continuous score in `[0, 1]`. The runner runs them over a **dataset of questions with ground truth**, aggregates the averages and produces a **report** (terminal + HTML).
 
 ## Demo
 
 ```bash
-python -m src.main                                  # corpus y dataset de ejemplo
-python -m src.main --html report.html               # además exporta HTML
-python -m src.main --dataset mi_dataset.jsonl --top-k 5
+python -m src.main                                  # example corpus and dataset
+python -m src.main --html report.html               # also exports HTML
+python -m src.main --dataset my_dataset.jsonl --top-k 5
 ```
 
-Salida en terminal (tabla por pregunta + promedios, coloreada por score) y, con `--html`, un reporte autocontenido con celdas rojo→verde.
+Terminal output (per-question table + averages, colored by score) and, with `--html`, a self-contained report with red→green cells.
 
-> El dataset de ejemplo incluye a propósito una pregunta **sin respuesta en el corpus** (la Mona Lisa): vas a ver cómo `context_precision` y `answer_relevancy` se desploman para esa fila — las métricas **detectan** que el RAG no tenía la información. Ese contraste es el punto.
+> The example dataset deliberately includes a question **with no answer in the corpus** (the Mona Lisa): you'll see `context_precision` and `answer_relevancy` collapse for that row — the metrics **detect** that the RAG didn't have the information. That contrast is the point.
 
-Necesita Ollama corriendo (`ollama serve`): el RAG genera y el LLM evalúa.
+Needs Ollama running (`ollama serve`): the RAG generates and the LLM evaluates.
 
-## Arquitectura
+## Architecture
 
-| Módulo | Rol |
+| Module | Role |
 |--------|-----|
-| [src/rag.py](src/rag.py) | **MiniRag**: RAG autocontenido (embeddings + coseno + generación con contexto). |
-| [src/metrics.py](src/metrics.py) | Las **cuatro métricas RAGAS-style** con LLM-judge. El corazón del proyecto. |
-| [src/judge.py](src/judge.py) | LLM-as-judge: pide veredictos y **parsea JSON tolerando manías de modelos chicos**. |
-| [src/runner.py](src/runner.py) | Corre el RAG sobre el dataset y **agrega los promedios** por métrica. |
-| [src/report.py](src/report.py) | Export del reporte a **HTML** con celdas coloreadas por score. |
-| [src/dataset.py](src/dataset.py) | Carga de corpus y dataset Q&A (con ground truth) en JSONL. |
-| [src/llm.py](src/llm.py) | Único punto que toca la red: chat y embeddings vía Ollama. |
-| [src/main.py](src/main.py) | CLI con reporte Rich y export HTML. |
+| [src/rag.py](src/rag.py) | **MiniRag**: self-contained RAG (embeddings + cosine + generation with context). |
+| [src/metrics.py](src/metrics.py) | The **four RAGAS-style metrics** with LLM-judge. The heart of the project. |
+| [src/judge.py](src/judge.py) | LLM-as-judge: requests verdicts and **parses JSON tolerating small-model quirks**. |
+| [src/runner.py](src/runner.py) | Runs the RAG over the dataset and **aggregates the averages** per metric. |
+| [src/report.py](src/report.py) | Exports the report to **HTML** with cells colored by score. |
+| [src/dataset.py](src/dataset.py) | Loads the corpus and Q&A dataset (with ground truth) in JSONL. |
+| [src/llm.py](src/llm.py) | The single point that touches the network: chat and embeddings via Ollama. |
+| [src/main.py](src/main.py) | CLI with a Rich report and HTML export. |
 
-### Un detalle que importa: parsear al juez de verdad
+### A detail that matters: actually parsing the judge
 
-Los modelos chicos (como `llama3.2`) no devuelven JSON perfecto: lo envuelven en explicaciones, lo meten en bloques ` ```json `, le agregan **comentarios `//`** estilo JavaScript o dejan **comas colgando**. [src/judge.py](src/judge.py) limpia y extrae el JSON de forma robusta en vez de fallar — porque en producción no controlás la salida exacta del evaluador. Esto está cubierto por tests con casos reales.
+Small models (like `llama3.2`) don't return perfect JSON: they wrap it in explanations, put it inside ` ```json ` blocks, add **JavaScript-style `//` comments** or leave **trailing commas**. [src/judge.py](src/judge.py) cleans and extracts the JSON robustly instead of failing — because in production you don't control the evaluator's exact output. This is covered by tests with real cases.
 
-## Instalación
+## Installation
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate   # Windows
@@ -66,15 +68,15 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Con [Ollama](https://ollama.com) instalado:
+With [Ollama](https://ollama.com) installed:
 
 ```bash
-ollama pull minimax-m3:cloud  # chat: genera y evalúa (juez confiable)
-ollama pull nomic-embed-text  # embeddings: recuperación
+ollama pull minimax-m3:cloud  # chat: generates and evaluates (reliable judge)
+ollama pull nomic-embed-text  # embeddings: retrieval
 ollama serve
 ```
 
-El juez por defecto es **`minimax-m3:cloud`**: un modelo grande es un evaluador mucho más fiable que uno chico. Para correr 100% local podés cambiar `OLLAMA_MODEL=llama3.2` en `.env` (los scores serán más conservadores y ruidosos, pero la arquitectura no cambia).
+The default judge is **`minimax-m3:cloud`**: a large model is a far more reliable evaluator than a small one. To run fully local you can set `OLLAMA_MODEL=llama3.2` in `.env` (scores will be more conservative and noisy, but the architecture doesn't change).
 
 ## Tests
 
@@ -82,19 +84,19 @@ El juez por defecto es **`minimax-m3:cloud`**: un modelo grande es un evaluador 
 pytest -q
 ```
 
-27 tests, **todos con mocks: sin red, deterministas**. Un `ScriptedJudge` controla qué veredicto da el juez en cada métrica, así se prueba la lógica de scoring sin depender del LLM. Cubren las cuatro métricas (promedios, cortocircuitos, clamping), el parsing del juez (bloques de código, comentarios `//`, comas finales, texto alrededor), el RAG mini, el runner (agregación, callback de progreso) y la carga de datos.
+27 tests, **all with mocks: no network, deterministic**. A `ScriptedJudge` controls what verdict the judge gives for each metric, so the scoring logic is tested without depending on the LLM. They cover the four metrics (averages, short-circuits, clamping), the judge parsing (code blocks, `//` comments, trailing commas, surrounding text), the mini RAG, the runner (aggregation, progress callback) and data loading.
 
-## La calidad del juez importa
+## The judge's quality matters
 
-La evaluación con LLM-as-judge es tan buena como el juez. Con el modelo por defecto (`minimax-m3:cloud`) las métricas son consistentes: las preguntas cubiertas por el corpus dan `faithfulness` y `answer_relevancy` cercanos a 1, y la pregunta sin respuesta en el corpus (Mona Lisa) cae a 0 en relevancy y precision — el sistema **no inventa y la métrica lo detecta**.
+LLM-as-judge evaluation is only as good as the judge. With the default model (`minimax-m3:cloud`) the metrics are consistent: questions covered by the corpus give `faithfulness` and `answer_relevancy` near 1, and the question with no answer in the corpus (Mona Lisa) drops to 0 in relevancy and precision — the system **doesn't make things up and the metric detects it**.
 
-Un caso real del propio demo: `context_precision` ronda `0.33` porque el RAG recupera `top_k=3` pasajes y solo uno suele ser relevante (1/3). No es un bug: es la métrica **avisando que conviene bajar el `top_k`**. Eso es exactamente para lo que sirve evaluar.
+A real case from the demo itself: `context_precision` hovers around `0.33` because the RAG retrieves `top_k=3` passages and usually only one is relevant (1/3). It's not a bug: it's the metric **telling you to lower `top_k`**. That's exactly what evaluation is for.
 
-Para correr 100% local con un modelo chico (`llama3.2`), los scores absolutos son más conservadores y ruidosos, pero el comportamiento relativo se mantiene. Solo cambia `OLLAMA_MODEL`; la arquitectura es idéntica.
+To run fully local with a small model (`llama3.2`), absolute scores are more conservative and noisy, but the relative behavior holds. Only `OLLAMA_MODEL` changes; the architecture is identical.
 
 ## Stack
 
-Python · NumPy · LLM-as-judge (Ollama) · métricas RAGAS-style (propias) · Rich · export HTML · pytest
+Python · NumPy · LLM-as-judge (Ollama) · RAGAS-style metrics (own) · Rich · HTML export · pytest
 
 ---
 
